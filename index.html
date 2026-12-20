@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebCarController — Wi-Fi Zero-Delay</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-stars" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="status-dot"></span>
+        <div>
+          <h1>WebCarController</h1>
+          <p class="subtitle">Wi-Fi AP ("mobil remot ngawi") + WebSocket Zero-Delay</p>
+        </div>
+      </div>
+
+      <div class="connection-controls">
+        <span class="sig-bars" id="sig-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <input class="ip-input" id="ws-host" type="text" value="192.168.4.1" aria-label="IP ESP32" />
+        <div class="status-pill" id="connection-status" data-connected="false">
+          Terputus
+        </div>
+        <button type="button" class="btn-connect" id="btn-connect">
+          Hubungkan
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <!-- Panel Pemberitahuan Utama -->
+      <section class="card notification-card" aria-live="polite">
+        <div class="card-label">PEMBERITAHUAN PERINTAH AKTIF</div>
+        <div class="banner" id="command-banner" data-state="S">
+          <div class="dir-ring" aria-hidden="true">
+            <span class="dir-orbit"></span>
+            <span class="dir-needle"></span>
+            <span class="dir-core"></span>
+          </div>
+          <div class="banner-keys" id="banner-keys">IDLE</div>
+          <div class="banner-title" id="banner-title">Tidak Ada Tombol Ditekan</div>
+          <div class="banner-detail" id="banner-detail">Tekan WASD / Panah untuk jalan | Space klakson | U sensor | 1-5 speed</div>
+          <div class="cmd-badge">
+            <span>CMD ESP32:</span>
+            <code id="banner-cmd">'S'</code>
+          </div>
+        </div>
+      </section>
+
+      <!-- Telemetri Real-time dari ESP32 -->
+      <section class="card telemetry-card">
+        <div class="telemetry-header">
+          <span class="card-label"><span class="live-dot" aria-hidden="true"></span>TELEMETRI ESP32 (REAL-TIME)</span>
+          <button type="button" class="btn-ultra" id="btn-ultra">Sensor Ultrasonik: ON [U]</button>
+        </div>
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Jarak Depan (HC-SR04)</span>
+            <strong class="telemetry-value" id="tel-distance">-- cm</strong>
+            <div class="tel-track"><div class="tel-fill" id="bar-dist"></div></div>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Auto-Brake (&le; 17 cm)</span>
+            <strong class="telemetry-value" id="tel-brake" data-alert="false">STANDBY</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Batas Speed (PWM)</span>
+            <strong class="telemetry-value" id="tel-speed">200 / 255</strong>
+            <div class="tel-track"><div class="tel-fill spd" id="bar-spd"></div></div>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Ack ESP32</span>
+            <strong class="telemetry-value" id="tel-ack">--</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Keypad WASD + Panah + Klakson + Speed -->
+      <section class="card keypad-card">
+        <div class="card-label">KONTROL KEYBOARD (WASD / PANAH + KLAKSON + SPEED)</div>
+        <div class="wasd-grid">
+          <div class="key-spacer"></div>
+          <button type="button" class="keycap" data-code="KeyW" data-alt="ArrowUp" id="key-W">
+            <span class="key-letter">W / &uarr;</span>
+            <span class="key-hint">Maju ('F')</span>
+          </button>
+          <div class="key-spacer"></div>
+
+          <button type="button" class="keycap" data-code="KeyA" data-alt="ArrowLeft" id="key-A">
+            <span class="key-letter">A / &larr;</span>
+            <span class="key-hint">Kiri ('L')</span>
+          </button>
+          <button type="button" class="keycap" data-code="KeyS" data-alt="ArrowDown" id="key-S">
+            <span class="key-letter">S / &darr;</span>
+            <span class="key-hint">Mundur ('B')</span>
+          </button>
+          <button type="button" class="keycap" data-code="KeyD" data-alt="ArrowRight" id="key-D">
+            <span class="key-letter">D / &rarr;</span>
+            <span class="key-hint">Kanan ('R')</span>
+          </button>
+        </div>
+
+        <button type="button" class="keycap keycap-horn" id="btn-horn">
+          <span class="key-letter">SPACE</span>
+          <span class="key-hint">Klakson "Tett Tett" ('Y')</span>
+        </button>
+
+        <div class="speed-box">
+          <div class="speed-row">
+            <span>Kecepatan Maks (Tombol 1–5)</span>
+            <strong id="spd-lbl">200 / 255</strong>
+          </div>
+          <input type="range" id="spd-slider" min="100" max="255" value="200" />
+        </div>
+
+        <div class="combo-legend">
+          <span data-combo="G"><strong>W+A</strong> = Maju Kiri (<code>'G'</code>)</span>
+          <span data-combo="H"><strong>W+D</strong> = Maju Kanan (<code>'H'</code>)</span>
+          <span data-combo="I"><strong>S+A</strong> = Mundur Kiri (<code>'I'</code>)</span>
+          <span data-combo="J"><strong>S+D</strong> = Mundur Kanan (<code>'J'</code>)</span>
+        </div>
+      </section>
+
+      <!-- Log Event Real-Time -->
+      <section class="card log-card">
+        <div class="log-header">
+          <span class="card-label"><span class="live-dot" aria-hidden="true"></span>LOG PERINTAH &amp; KONEKSI</span>
+          <button type="button" class="btn-clear" id="btn-clear-log">Bersihkan Log</button>
+        </div>
+        <ul class="event-log" id="event-log"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
