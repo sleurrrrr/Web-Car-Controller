@@ -8,7 +8,8 @@
 
 **WebCarController** is an embedded IoT & robotics project transforming an ESP32 DevKit RC car into a **zero-delay, browser-controlled vehicle** powered by a standalone Wi-Fi Access Point (`192.168.4.1`) and low-latency **WebSocket** communication. Designed around an **Input–Process–Output (IPO)** architecture, it combines instant laptop keyboard control (`WASD` & Arrow keys), real-time ultrasonic **auto-brake collision protection**, non-blocking motor ramping, and an embedded neon-minimalist telemetry HUD served directly from the ESP32 Flash memory—requiring **zero mobile apps or internet access**.
 
-> 📸 **Demo / Prototype Showcase:** <img width="303" height="218" alt="image" src="https://github.com/user-attachments/assets/0fde639d-9226-4f76-8c1e-53a0cecab037" />
+<img width="303" height="218" alt="image" src="https://github.com/user-attachments/assets/0fde639d-9226-4f76-8c1e-53a0cecab037" />
+<img width="531" height="464" alt="image" src="https://github.com/user-attachments/assets/a971393f-2319-4024-acea-7edee45bf868" />
 
 ---
 
