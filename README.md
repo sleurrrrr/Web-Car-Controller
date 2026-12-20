@@ -133,8 +133,8 @@ WebCarController/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/<your-username>/WebCarController.git
-   cd WebCarController
+   git clone https://github.com/sleurrrrr/Web-Car-Controller.git
+   cd Web-Car-Controller
    ```
 2. **Build & Upload with PlatformIO (VS Code)**
    * Open the `WebCarController` folder in **VS Code** with the **PlatformIO IDE** extension installed.
